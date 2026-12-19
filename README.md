@@ -1,0 +1,67 @@
+# Kris Kringle
+
+A secret Kris Kringle where everyone gets a codename. You shop for a codename and its wishlist, never a name. Who's who is revealed at the party.
+
+- **One invite link.** Everyone joins with their name and a wishlist, and gets a private link of their own.
+- **Draw.** The organizer presses Draw. Everyone is put in one random loop, so nobody gets themselves and no two people get each other. Each person gets a unique codename like *Jolly Snowman*.
+- **Shop for a codename.** Each person sees their recipient's codename and wishlist, and their own codename. Gifts are tagged "To: Jolly Snowman".
+- **Anonymous Q&A.** Givers can ask their recipient questions ("What size?") without either side learning who the other is.
+- **Reveal.** At party time the reveal page unlocks and flips each codename back into a name, along with who gave to whom.
+
+The organizer can play too. The organizer page shows only who joined and their progress, never wishlists, codenames or pairs.
+
+## How anonymity is enforced
+
+All of it is enforced on the server, not just hidden in the page:
+
+- The tables live in a private `kk` schema that the Supabase API does not expose. The browser can only call the `kk_*` functions, and each one checks a secret link token and returns only what that person may see.
+- Wishlists, codenames, pairings and messages are **encrypted in the database** with a random key per group. Anyone browsing the Supabase Table Editor, including you, sees only ciphertext.
+- Secret links are stored only as SHA-256 hashes.
+- The draw runs inside the database, and the full pairing never reaches a browser.
+- The reveal is locked by the **database clock**, so changing a device's date does nothing. After the draw, the party time can only be moved **later**, so nobody can pull the reveal forward to peek.
+- The draw can be undone only while nobody has opened their match yet.
+- Routes use `#` hashes, so private tokens never reach the web server's logs.
+
+One honest limit: whoever owns the Supabase project could still decrypt the data with deliberate SQL. The app makes sure nobody sees anything by accident.
+
+## Setup
+
+### 1. Create the Supabase project
+1. In [Supabase](https://supabase.com/dashboard), click **New project**. The free plan is enough.
+2. Open **SQL Editor**, paste the contents of [`supabase/migrations/20261219000001_kris_kringle.sql`](supabase/migrations/20261219000001_kris_kringle.sql), and click **Run**.
+3. Open **Project Settings → API keys**. Copy the **Project URL** and the **anon / publishable** key. Both are meant to be public.
+
+### 2. Publish the site on GitHub Pages
+1. In this repository, go to **Settings → Secrets and variables → Actions → Variables** and add:
+   - `VITE_SUPABASE_URL`: your Project URL
+   - `VITE_SUPABASE_ANON_KEY`: your anon or publishable key
+2. Go to **Settings → Pages**, and set **Source** to **GitHub Actions**.
+3. Go to **Actions → Deploy to GitHub Pages → Run workflow**. The workflow also runs on every push to the default branch.
+
+The site is then live at `https://<your-github-username>.github.io/kris-kringle-app/`.
+
+Any static host works too (Netlify, Vercel, Cloudflare Pages). Run `npm run build` with the two variables set and upload `dist/`.
+
+## Using it
+1. Open the site and click **Start a group**. Save the organizer link it gives you.
+2. Share the invite link. If you're playing, join with it yourself.
+3. When everyone is in, click **Draw names** on the organizer page, then tell the group to open their private links.
+4. At the party, open the reveal link on a TV.
+
+## Local development
+```bash
+cp .env.example .env.local   # fill in your Supabase URL and key
+npm install
+npm run dev
+```
+
+### Database tests
+`supabase/tests/kris_kringle_test.sql` runs the whole flow as the `anon` role: access rules, the draw rules, the time lock, and messages. To run it on a scratch Postgres with Supabase-style roles:
+```bash
+psql -c "create role anon nologin; create role authenticated nologin;"   # once per server
+createdb kk_test
+psql -d kk_test -c "create schema extensions; grant usage on schema extensions to anon, authenticated;"
+psql -d kk_test -f supabase/migrations/20261219000001_kris_kringle.sql
+psql -d kk_test -f supabase/tests/kris_kringle_test.sql   # ends with "ALL TESTS PASSED"
+```
+Never run the test file against your real project: it creates sample groups.

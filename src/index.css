@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+/* Parol palette: a Filipino Christmas night, lantern light, capiz paper. */
+@theme {
+  --color-night: #14234b;
+  --color-night-2: #1c2f60;
+  --color-night-3: #2a4180;
+  --color-gold: #f5b82e;
+  --color-gold-soft: #fbe3a6;
+  --color-berry: #c81e5b;
+  --color-berry-dark: #a3164a;
+  --color-paper: #f3f5fb;
+  --color-paper-2: #e3e8f4;
+  --color-ink: #16203d;
+  --color-ink-soft: #4a5578;
+  --color-pine: #1f7a5a;
+
+  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat Brush", "Bradley Hand", cursive;
+}
+
+html {
+  background: var(--color-night);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--color-paper);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, #24397a 0%, transparent 60%),
+    var(--color-night);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Faint star field, fixed behind everything. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 9%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 88% 34%, #fbe3a6 50%, transparent 51%),
+    radial-gradient(1px 1px at 33% 42%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 55% 75%, #fff 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 6% 82%, #fbe3a6 50%, transparent 51%),
+    radial-gradient(1px 1px at 94% 88%, #fff 50%, transparent 51%);
+  z-index: 0;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+h1, h2, h3 {
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+p { text-wrap: pretty; }
+
+/* ---------- Paper surfaces ---------- */
+.paper {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border-radius: 18px;
+  box-shadow: 0 1px 0 #ffffff inset, 0 18px 40px -24px #050b1f;
+}
+
+.field-label {
+  display: block;
+  font-weight: 650;
+  font-size: 0.95rem;
+  margin-bottom: 0.3rem;
+}
+
+.field {
+  width: 100%;
+  background: #ffffff;
+  color: var(--color-ink);
+  border: 1.5px solid var(--color-paper-2);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  font-size: 1rem;
+}
+.field::placeholder { color: #8a93ad; }
+.field:focus { outline: none; border-color: var(--color-night-3); box-shadow: 0 0 0 3px #2a418033; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font: inherit;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.7rem 1.3rem;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-gold { background: var(--color-gold); color: var(--color-night); }
+.btn-gold:hover:not(:disabled) { background: #ffc94d; }
+.btn-berry { background: var(--color-berry); color: #fff; }
+.btn-berry:hover:not(:disabled) { background: var(--color-berry-dark); }
+.btn-ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.btn-ghost:hover:not(:disabled) { background: #ffffff14; }
+.paper .btn-ghost:hover:not(:disabled) { background: #14234b0d; }
+.btn-small { padding: 0.4rem 0.9rem; font-size: 0.9rem; }
+
+/* ---------- The gift tag ---------- */
+.tag {
+  position: relative;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  /* Die-cut tag: angled shoulder on the left where the string hole sits. */
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 70%, 0 30%);
+  border-radius: 6px;
+  padding: 1.2rem 1.4rem 1.2rem calc(14% + 1.2rem);
+}
+.tag::before {
+  /* Punched hole */
+  content: "";
+  position: absolute;
+  left: 6%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--color-night);
+  box-shadow: inset 0 0 0 3px var(--color-gold);
+}
+.tag-gold { background: var(--color-gold-soft); }
+.tag-berry { background: var(--color-berry); color: #fff; }
+.tag-berry::before { box-shadow: inset 0 0 0 3px #fff; }
+
+.hand {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+/* Hero tag swings once on its string, then settles. */
+@keyframes swing {
+  0% { transform: rotate(-9deg); }
+  35% { transform: rotate(5deg); }
+  60% { transform: rotate(-2.5deg); }
+  80% { transform: rotate(1deg); }
+  100% { transform: rotate(-1deg); }
+}
+.swing {
+  transform-origin: 0% 50%;
+  animation: swing 2.4s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+/* Reveal flip */
+.flip {
+  perspective: 1200px;
+}
+.flip-inner {
+  position: relative;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.3, 1);
+  transform-style: preserve-3d;
+}
+.flip.is-flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swing { animation: none; transform: rotate(-1deg); }
+  .flip-inner { transition: none; }
+  .btn { transition: none; }
+}
