@@ -26,9 +26,11 @@ One honest limit: whoever owns the Supabase project could still decrypt the data
 
 ## Setup
 
-### 1. Create the Supabase project
-1. In [Supabase](https://supabase.com/dashboard), click **New project**. The free plan is enough.
-2. Open **SQL Editor**, paste the contents of [`supabase/migrations/20261219000001_kris_kringle.sql`](supabase/migrations/20261219000001_kris_kringle.sql), and click **Run**.
+### 1. Set up the database
+The app can share a Supabase project with other apps. It only adds a private `kk` schema and 12 `public.kk_*` functions, and never touches other tables.
+
+1. In your Supabase project, open **SQL Editor**, paste the contents of [`supabase/migrations/20261219000001_kris_kringle.sql`](supabase/migrations/20261219000001_kris_kringle.sql), and click **Run**.
+2. Optional: run [`supabase/smoke_test.sql`](supabase/smoke_test.sql). It creates a throwaway group, checks it, deletes it, and ends with "Smoke test passed".
 3. Open **Project Settings → API keys**. Copy the **Project URL** and the **anon / publishable** key. Both are meant to be public.
 
 ### 2. Publish the site on GitHub Pages
@@ -47,6 +49,11 @@ Any static host works too (Netlify, Vercel, Cloudflare Pages). Run `npm run buil
 2. Share the invite link. If you're playing, join with it yourself.
 3. When everyone is in, click **Draw names** on the organizer page, then tell the group to open their private links.
 4. At the party, open the reveal link on a TV.
+
+## Removing it
+When you no longer need the app, run [`supabase/uninstall.sql`](supabase/uninstall.sql) in the SQL Editor. It permanently deletes every Kris Kringle group, wishlist and message, along with the `kk` schema and the `kk_*` functions. Nothing else in the project is touched. If you set the app up from a Supabase notebook, the notebook **Kris Kringle: UNINSTALL** does the same thing, and shows what will be deleted first.
+
+To take the website down too, go to **Settings → Pages** in this repository and click **Unpublish site**, or delete the repository.
 
 ## Local development
 ```bash

@@ -11,8 +11,8 @@
 --   * Secret link tokens are stored only as SHA-256 hashes.
 --   * The reveal is locked by the database clock until the party time.
 --
--- Safe to run more than once only on an empty "kk" schema; it creates objects and
--- drops nothing outside "kk".
+-- Run it once. It only creates the "kk" schema and the public.kk_* functions and
+-- touches nothing else. To remove the app completely, run supabase/uninstall.sql.
 
 create extension if not exists pgcrypto with schema extensions;
 
@@ -147,7 +147,7 @@ begin
     end if;
     continue when t = '';
     t := left(t, 200);
-    if l !~* '^https?://[^\s]+$' or char_length(l) > 500 then
+    if l !~* '^https?://[^[:space:]]+$' or char_length(l) > 500 then
       l := '';
     end if;
     out_items := out_items || jsonb_build_array(jsonb_build_object('text', t, 'link', l));
