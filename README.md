@@ -34,11 +34,9 @@ The app can share a Supabase project with other apps. It only adds a private `kk
 3. Open **Project Settings → API keys**. Copy the **Project URL** and the **anon / publishable** key. Both are meant to be public.
 
 ### 2. Publish the site on GitHub Pages
-1. In this repository, go to **Settings → Secrets and variables → Actions → Variables** and add:
-   - `VITE_SUPABASE_URL`: your Project URL
-   - `VITE_SUPABASE_ANON_KEY`: your anon or publishable key
-2. Go to **Settings → Pages**, and set **Source** to **GitHub Actions**.
-3. Go to **Actions → Deploy to GitHub Pages → Run workflow**. The workflow also runs on every push to the default branch.
+1. Put your Project URL and anon/publishable key in [`.env.production`](.env.production) and commit it. Both values are meant to be public.
+2. Open `https://github.com/<your-github-username>/kris-kringle-app/settings/pages`. Under **Build and deployment**, open the **Source** dropdown and choose **GitHub Actions**. This is a one-time setting.
+3. Push to the default branch, or re-run the latest **Deploy to GitHub Pages** run on the Actions tab.
 
 The site is then live at `https://<your-github-username>.github.io/kris-kringle-app/`.
 
