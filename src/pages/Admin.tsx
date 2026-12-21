@@ -62,7 +62,7 @@ export default function Admin() {
           <h2 id="invite-h" className="text-2xl font-extrabold">Invite people</h2>
           <p className="text-ink-soft mt-1">Send this link to your group. Everyone, including you if you’re playing, joins with it.</p>
           <div className="mt-4"><CopyField value={inviteUrl} label="Invite link" /></div>
-          <div className="mt-4"><CopyField value={appLink('/guide')} label="Player guide (step-by-step help for everyone joining)" /></div>
+          <div className="mt-4"><CopyField value={appLink('/guide')} label="Player guide (English, Taglish, Tagalog, Bisaya)" /></div>
           <div className="mt-3 flex flex-wrap gap-2">
             <ShareButton title={data.name} text={`Join our Kris Kringle "${data.name}" and add your wishlist:`} url={inviteUrl} />
             <Link to={`/join/${data.id}`} className="btn btn-ghost btn-small text-ink">Join as a player</Link>

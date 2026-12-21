@@ -1,269 +1,299 @@
-import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, type ReactNode } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Shell } from '../components/ui'
 
-type Shot = { src: string; alt: string; w: number; h: number; caption?: string }
-type Step = { title: string; body: ReactNode; shots?: Shot[] }
+// Short, big-text player guide in four languages. Button names stay in English
+// because that is what the app shows; <B> draws them like the real buttons.
 
-// Screenshots of the real app with sample data (public/guide). w/h are the display size in CSS pixels.
-const shot = (name: string, w: number, h: number, alt: string, caption?: string): Shot => ({ src: `./guide/${name}.webp`, w, h, alt, caption })
+type Lang = 'en' | 'taglish' | 'tl' | 'ceb'
+const LANGS: [Lang, string][] = [['en', 'English'], ['taglish', 'Taglish'], ['tl', 'Tagalog'], ['ceb', 'Bisaya']]
+const STORE = 'kk.guide.lang'
 
-function Screenshot({ s, wide }: { s: Shot; wide?: boolean }) {
+type ShotKey = 'join-form' | 'save-link' | 'shopping-for' | 'my-codename' | 'chat-ask' | 'reveal'
+const SHOTS: Record<ShotKey, { w: number; h: number; alt: string; wide?: boolean }> = {
+  'join-form': { w: 350, h: 1012, alt: 'The join form: name, wishlist, sizes and notes, and the Join and save my wishlist button.' },
+  'save-link': { w: 350, h: 245, alt: 'The Save this link now box with your private link and a Copy button.' },
+  'shopping-for': { w: 350, h: 602, alt: 'You’re shopping for: a gift tag with a codename, and that person’s wishlist.' },
+  'my-codename': { w: 350, h: 221, alt: 'Your own secret codename on a pink tag, under This is you.' },
+  'chat-ask': { w: 350, h: 333, alt: 'A question sent to a codename, and their answer.' },
+  reveal: { w: 700, h: 479, alt: 'The reveal screen: gift tags that flip over to show names.', wide: true },
+}
+
+type Step = { title: ReactNode; text?: ReactNode; shot?: ShotKey; tag?: boolean }
+type Guide = {
+  title: string
+  intro: string
+  language: string
+  sections: { heading: string; steps: Step[]; tip?: ReactNode }[]
+  faqTitle: string
+  faq: [string, ReactNode][]
+  organizer: ReactNode
+}
+
+/** A button name, drawn like the button in the app. */
+function B({ children }: { children: ReactNode }) {
   return (
-    <figure className={wide ? 'w-full' : 'w-full max-w-[19rem]'}>
-      <div className="rounded-2xl bg-night-2 p-2.5 ring-1 ring-night-3 shadow-[0_18px_40px_-24px_#050b1f]">
-        <img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" className="block w-full h-auto rounded-xl" />
-      </div>
-      {s.caption && <figcaption className="mt-2 text-sm text-paper/65">{s.caption}</figcaption>}
-    </figure>
+    <span className="inline-block whitespace-nowrap rounded-full bg-berry text-white font-bold px-3 py-0.5 mx-0.5 text-[0.95em] align-baseline">
+      {children}
+    </span>
   )
 }
 
-const PHASES: { heading: string; intro: string; steps: Step[] }[] = [
-  {
-    heading: 'Joining',
-    intro: 'Takes about two minutes.',
-    steps: [
+const TAG_EXAMPLE = 'Dancing Snow Globe'
+
+const GUIDES: Record<Lang, Guide> = {
+  en: {
+    title: 'How to play',
+    intro: 'You buy a gift for a secret codename. Names are revealed at the party.',
+    language: 'Language',
+    sections: [
       {
-        title: 'Open the invite link',
-        body: <p>Your organizer sends one link to the whole group, usually in the group chat. Open it on your phone or computer.</p>,
+        heading: 'Joining',
+        steps: [
+          { title: 'Open the invite link.', text: 'The organizer sends it in the group chat.' },
+          { title: 'Type your name and wishlist.', text: 'Don’t write anything that shows it’s yours.', shot: 'join-form' },
+          { title: <>Tap <B>Join and save my wishlist</B></> },
+          { title: 'Save your private link.', text: <>Tap <B>Copy</B> and send it to yourself. Don’t share it.</>, shot: 'save-link' },
+        ],
+        tip: <>Before the draw, you can still fix your name <B>Change name</B> or your wishlist <B>Edit</B></>,
       },
       {
-        title: 'Enter your name',
-        body: (
-          <p>
-            Use the name your group knows you by. If someone already has the same name, add an initial, like “Anna B.”
-            Only the organizer sees names. Everyone else only sees how many people have joined.
-          </p>
-        ),
-      },
-      {
-        title: 'Add your wishlist',
-        body: (
-          <>
-            <p>
-              Write up to 10 gift ideas. Each one can have a shop link. Use <strong>Sizes and notes</strong> for things like shirt
-              size, favourite colours or allergies.
-            </p>
-            <p className="mt-2">
-              Your Kris Kringle sees your wishlist but not your name, so don’t give yourself away. Leave out names (yours,
-              family, pets), places only you go, and inside jokes. “A book by Murakami” is fine. “A book for my Osaka trip in
-              March” is not.
-            </p>
-          </>
-        ),
-        shots: [shot('join-form', 350, 1012, 'The join form filled in: the name Anna, three wishes (a cozy hoodie with a shop link, dark chocolate, a board game), and the note “Shirt size M. Loves tea, not coffee.”', 'The join form, filled in.')],
-      },
-      {
-        title: 'Tap “Join and save my wishlist”',
-        body: <p>Your private page opens.</p>,
-      },
-      {
-        title: 'Save your private link',
-        body: (
-          <>
-            <p>
-              At the top of your private page is <strong>your private link</strong>. It’s the only way back to your match, so tap{' '}
-              <strong>Copy</strong> and save it: bookmark it, or send it to yourself in a chat or email. Don’t share it with anyone.
-            </p>
-            <p className="mt-2">
-              If you come back on the same phone and browser, the link is also on the home page under <strong>On this device</strong>.
-            </p>
-          </>
-        ),
-        shots: [shot('save-link', 350, 245, 'The “Save this link now” box with your private link and a Copy button.', 'Tap Copy, then save the link somewhere safe.')],
-      },
-    ],
-  },
-  {
-    heading: 'While everyone joins',
-    intro: 'Until the organizer draws names.',
-    steps: [
-      {
-        title: 'Fix your name or wishlist any time',
-        body: (
-          <p>
-            Open your private link. Tap <strong>Change name</strong> to fix your name, or <strong>Edit</strong> under My wishlist
-            to change your wishes. Names are locked once names are drawn. Wishlists stay editable until the party.
-          </p>
-        ),
-        shots: [shot('waiting', 380, 808, 'Your private page before the draw: “Hi Anna, you’re in” with a Change name button, and My wishlist with an Edit button.', 'Your private page before the draw.')],
-      },
-      {
-        title: 'Wait for the draw',
-        body: <p>When everyone has joined, the organizer draws names and tells the group. Nobody can join after that.</p>,
-      },
-    ],
-  },
-  {
-    heading: 'After the draw',
-    intro: 'Open your private link again.',
-    steps: [
-      {
-        title: 'See who you’re shopping for',
-        body: (
-          <>
-            <p>
-              Under <strong>You’re shopping for</strong> is a codename on a gift tag, with that person’s wishlist. You won’t know
-              who it is until the party, and that’s the fun.
-            </p>
-          </>
-        ),
-        shots: [shot('shopping-for', 350, 602, 'You’re shopping for: a gift tag reading “To: Dancing Snow Globe”, their wishlist (Bluetooth speaker, hot sauce sampler, a good mystery novel, size XL), and wrapping instructions.', 'Your match: a codename and a wishlist, but no name.')],
-      },
-      {
-        title: 'Check your own secret codename',
-        body: (
-          <p>
-            Tap <strong>Show my codename</strong>. This is you. At the party you’ll pick up the gift with this codename on it.
-            Keep it to yourself, because anyone who knows it could work out which wishlist is yours.
-          </p>
-        ),
-        shots: [shot('my-codename', 350, 221, 'Your secret codename, written on a pink tag under “This is you”.', 'Your own codename. Keep it secret.')],
-      },
-      {
-        title: 'Ask questions without giving yourself away',
-        body: (
-          <p>
-            Not sure about a size or colour? Use <strong>Ask [codename]</strong> to message the person you’re shopping for. They
-            won’t see who’s asking. If someone asks you something, it shows under <strong>Your Kris Kringle</strong>, and you can
-            reply there. There are no notifications, so check your page now and then.
-          </p>
-        ),
-        shots: [
-          shot('chat-ask', 350, 333, 'Ask Dancing Snow Globe: you asked “Do you prefer milk or dark chocolate?” and they replied “Dark, please. Thank you!”', 'Asking the person you shop for.'),
-          shot('chat-santa', 350, 354, 'Your Kris Kringle: a question from your Kris Kringle and your reply, with no names shown.', 'Answering the person who shops for you.'),
+        heading: 'After the draw',
+        steps: [
+          { title: 'Open your private link again.', text: 'You’ll see a codename and their wishlist. Buy a gift from the list.', shot: 'shopping-for' },
+          { title: <>Tap <B>Show my codename</B></>, text: 'That’s your codename. Keep it secret.', shot: 'my-codename' },
+          { title: 'Have a question? Send a message.', text: 'They won’t know it’s you.', shot: 'chat-ask' },
+          { title: 'Write the codename on the gift.', text: 'Don’t write your own name.', tag: true },
         ],
       },
       {
-        title: 'Buy and wrap the gift',
-        body: (
-          <>
-            <p>Stay within the budget shown at the top of your page. Then write the codename on the gift tag:</p>
-            <p className="mt-2">
-              <span className="hand text-3xl text-gold">To: Dancing Snow Globe</span>
-            </p>
-            <p className="mt-2">Don’t write your own name anywhere on the gift or the wrapping.</p>
-          </>
-        ),
+        heading: 'Party day',
+        steps: [
+          { title: 'Put the gift on the table.', text: 'Wait for the reveal.', shot: 'reveal' },
+          { title: 'Take the gift with your codename.', text: 'Merry Christmas!' },
+        ],
       },
     ],
-  },
-  {
-    heading: 'Party day',
-    intro: 'Bring the wrapped gift.',
-    steps: [
-      {
-        title: 'Put your gift with the others',
-        body: <p>Place it on the gift table with the codename tag showing.</p>,
-      },
-      {
-        title: 'Watch the reveal',
-        body: (
-          <p>
-            At party time the organizer opens the reveal on a TV or laptop. Each codename flips over to show who it is and who
-            their Kris Kringle was. Your private page shows the names too.
-          </p>
-        ),
-        shots: [shot('reveal', 700, 479, 'The reveal screen: gift tags that flip over when tapped. Two have flipped to show who the codename is and who their Kris Kringle was.', 'The reveal on a TV or laptop. Each tag flips to show a name.')],
-      },
-      {
-        title: 'Pick up your gift',
-        body: <p>Find the gift with your own codename on it. Merry Christmas!</p>,
-      },
+    faqTitle: 'Questions',
+    faq: [
+      ['Lost your link?', <>Look on the home page under <strong>On this device</strong>. Before the draw, the organizer can remove you so you can join again. After the draw, it can’t be recovered.</>],
+      ['Who sees my wishlist?', 'Only the person buying for you. They don’t see your name.'],
+      ['Who sees my name?', 'Only the organizer. Everyone sees all names at the party.'],
     ],
+    organizer: <>Organizing a group? <Link to="/" className="text-gold underline">Start one here</Link>.</>,
   },
-]
 
-const FAQ: [string, ReactNode][] = [
-  [
-    'I lost my private link. What now?',
-    <>
-      First look on the home page under <strong>On this device</strong>, using the phone and browser you joined with. If it isn’t
-      there and names haven’t been drawn yet, ask the organizer to remove you, then join again with the invite link. After the
-      draw a lost link can’t be recovered, not even by the organizer, so save it when you join.
-    </>,
-  ],
-  [
-    'Who can see my wishlist?',
-    'Only the person shopping for you, and they don’t see your name. The organizer can’t see wishlists.',
-  ],
-  [
-    'Who can see my name?',
-    'The organizer, so they know who has joined. Everyone else sees only the number of people. All names come out at the reveal.',
-  ],
-  [
-    'Can I use my link on another phone or computer?',
-    'Yes. Open your private link anywhere. It works on any device.',
-  ],
-  [
-    'Can the organizer see who has who?',
-    'No. The draw happens on the server, and the organizer’s page only shows who joined and whether they’ve opened their match. That’s why the organizer can play too.',
-  ],
-  [
-    'Can I change my wishlist after the draw?',
-    'Yes, until the party starts. The person shopping for you sees the change right away.',
-  ],
-  [
-    'Someone already has my name.',
-    'Add an initial or a nickname, like “Anna B.” Names have to be different within a group.',
-  ],
-]
+  taglish: {
+    title: 'Paano maglaro',
+    intro: 'Bibili ka ng gift para sa isang secret codename. Malalaman lang kung sino-sino sa party.',
+    language: 'Language',
+    sections: [
+      {
+        heading: 'Pag-join',
+        steps: [
+          { title: 'I-open ang invite link.', text: 'Ise-send ito ng organizer sa group chat.' },
+          { title: 'I-type ang name mo at wishlist.', text: 'Huwag maglagay ng clue na sa’yo ito.', shot: 'join-form' },
+          { title: <>I-tap ang <B>Join and save my wishlist</B></> },
+          { title: 'I-save ang private link mo.', text: <>I-tap ang <B>Copy</B> at i-send sa sarili mo. Huwag i-share kahit kanino.</>, shot: 'save-link' },
+        ],
+        tip: <>Bago ang draw, puwede mo pang ayusin ang name mo <B>Change name</B> o ang wishlist mo <B>Edit</B></>,
+      },
+      {
+        heading: 'Pagkatapos ng draw',
+        steps: [
+          { title: 'I-open ulit ang private link mo.', text: 'Makikita mo ang isang codename at ang wishlist niya. Bumili ng gift mula sa list.', shot: 'shopping-for' },
+          { title: <>I-tap ang <B>Show my codename</B></>, text: '’Yan ang codename mo. Secret lang dapat.', shot: 'my-codename' },
+          { title: 'May tanong? Mag-send ng message.', text: 'Hindi niya malalaman na ikaw ’yan.', shot: 'chat-ask' },
+          { title: 'Isulat ang codename sa gift.', text: 'Huwag isulat ang name mo.', tag: true },
+        ],
+      },
+      {
+        heading: 'Sa party',
+        steps: [
+          { title: 'Ilagay ang gift sa table.', text: 'Hintayin ang reveal.', shot: 'reveal' },
+          { title: 'Kunin ang gift na may codename mo.', text: 'Merry Christmas!' },
+        ],
+      },
+    ],
+    faqTitle: 'Mga tanong',
+    faq: [
+      ['Nawala ang link mo?', <>Tingnan sa home page, sa <strong>On this device</strong>. Bago ang draw, puwede kang i-remove ng organizer para makapag-join ulit. Pagkatapos ng draw, hindi na ito mababawi.</>],
+      ['Sino ang nakakakita ng wishlist ko?', 'Yung bibili lang ng gift mo. Hindi niya makikita ang name mo.'],
+      ['Sino ang nakakakita ng name ko?', 'Ang organizer lang. Sa party, makikita na ng lahat.'],
+    ],
+    organizer: <>Ikaw ba ang organizer? <Link to="/" className="text-gold underline">Mag-start ng group dito</Link>.</>,
+  },
+
+  tl: {
+    title: 'Paano sumali',
+    intro: 'Bibili ka ng regalo para sa isang lihim na pangalan (codename). Malalaman lang kung sino-sino sa mismong salu-salo.',
+    language: 'Wika',
+    sections: [
+      {
+        heading: 'Pagsali',
+        steps: [
+          { title: 'Buksan ang link ng paanyaya.', text: 'Ipapadala ito ng tagapag-ayos sa inyong group chat.' },
+          { title: 'Isulat ang iyong pangalan at mga hiling na regalo.', text: 'Huwag magsulat ng anumang magpapakilala sa iyo.', shot: 'join-form' },
+          { title: <>Pindutin ang <B>Join and save my wishlist</B></> },
+          { title: 'Itago ang iyong sariling link.', text: <>Pindutin ang <B>Copy</B> at ipadala sa iyong sarili. Huwag itong ibigay sa iba.</>, shot: 'save-link' },
+        ],
+        tip: <>Bago ang bunutan, maaari mo pang baguhin ang iyong pangalan <B>Change name</B> o ang iyong mga hiling <B>Edit</B></>,
+      },
+      {
+        heading: 'Pagkatapos ng bunutan',
+        steps: [
+          { title: 'Buksan muli ang iyong link.', text: 'Makikita mo ang isang lihim na pangalan at ang kanyang mga hiling. Pumili ng regalo mula roon.', shot: 'shopping-for' },
+          { title: <>Pindutin ang <B>Show my codename</B></>, text: 'Iyan ang iyong lihim na pangalan. Huwag itong sabihin kaninuman.', shot: 'my-codename' },
+          { title: 'May tanong? Magpadala ng mensahe.', text: 'Hindi niya malalaman na ikaw ito.', shot: 'chat-ask' },
+          { title: 'Isulat ang lihim na pangalan sa regalo.', text: 'Huwag isulat ang iyong tunay na pangalan.', tag: true },
+        ],
+      },
+      {
+        heading: 'Sa araw ng salu-salo',
+        steps: [
+          { title: 'Ilagay ang regalo sa mesa.', text: 'Hintayin ang pagbubunyag ng mga pangalan.', shot: 'reveal' },
+          { title: 'Kunin ang regalong may lihim mong pangalan.', text: 'Maligayang Pasko!' },
+        ],
+      },
+    ],
+    faqTitle: 'Mga tanong',
+    faq: [
+      ['Nawala ang iyong link?', <>Tingnan sa unang pahina, sa ilalim ng <strong>On this device</strong>. Bago ang bunutan, maaari kang alisin ng tagapag-ayos upang makasali muli. Pagkatapos ng bunutan, hindi na ito maibabalik.</>],
+      ['Sino ang nakakakita ng aking mga hiling?', 'Ang bibili lamang ng iyong regalo. Hindi niya makikita ang iyong pangalan.'],
+      ['Sino ang nakakakita ng aking pangalan?', 'Ang tagapag-ayos lamang. Sa salu-salo, makikita na ito ng lahat.'],
+    ],
+    organizer: <>Ikaw ba ang tagapag-ayos? <Link to="/" className="text-gold underline">Magsimula ng grupo rito</Link>.</>,
+  },
+
+  ceb: {
+    title: 'Unsaon pag-apil',
+    intro: 'Mopalit ka og regalo para sa usa ka sekretong ngalan (codename). Mahibaw-an ra kung kinsa sa party.',
+    language: 'Pinulongan',
+    sections: [
+      {
+        heading: 'Pag-apil',
+        steps: [
+          { title: 'Ablihi ang invite link.', text: 'Ang organizer ang mopadala niini sa inyong group chat.' },
+          { title: 'Isulat ang imong ngalan ug wishlist.', text: 'Ayaw isulat bisan unsa nga makapaila nga imo kini.', shot: 'join-form' },
+          { title: <>Pinduta ang <B>Join and save my wishlist</B></> },
+          { title: 'Tipigi ang imong private link.', text: <>Pinduta ang <B>Copy</B> ug ipadala sa imong kaugalingon. Ayaw kini ihatag sa uban.</>, shot: 'save-link' },
+        ],
+        tip: <>Sa dili pa ang bunutan, pwede pa nimo usbon ang imong ngalan <B>Change name</B> o wishlist <B>Edit</B></>,
+      },
+      {
+        heading: 'Human sa bunutan',
+        steps: [
+          { title: 'Ablihi pag-usab ang imong private link.', text: 'Makita nimo ang usa ka codename ug iyang wishlist. Palit og regalo gikan sa lista.', shot: 'shopping-for' },
+          { title: <>Pinduta ang <B>Show my codename</B></>, text: 'Kini ang imong codename. Ayaw kini isulti bisan kang kinsa.', shot: 'my-codename' },
+          { title: 'Naa kay pangutana? Padala og mensahe.', text: 'Dili niya mahibaw-an nga ikaw kini.', shot: 'chat-ask' },
+          { title: 'Isulat ang codename sa regalo.', text: 'Ayaw isulat ang imong ngalan.', tag: true },
+        ],
+      },
+      {
+        heading: 'Sa adlaw sa party',
+        steps: [
+          { title: 'Ibutang ang regalo sa lamesa.', text: 'Hulata ang reveal.', shot: 'reveal' },
+          { title: 'Kuhaa ang regalo nga naay imong codename.', text: 'Malipayong Pasko!' },
+        ],
+      },
+    ],
+    faqTitle: 'Mga pangutana',
+    faq: [
+      ['Nawala ang imong link?', <>Tan-awa sa home page, sa <strong>On this device</strong>. Sa dili pa ang bunutan, pwede ka tangtangon sa organizer aron makaapil pag-usab. Human sa bunutan, dili na kini mabawi.</>],
+      ['Kinsa ang makakita sa akong wishlist?', 'Ang mopalit ra sa imong regalo. Dili niya makita ang imong ngalan.'],
+      ['Kinsa ang makakita sa akong ngalan?', 'Ang organizer ra. Sa party, makita na sa tanan.'],
+    ],
+    organizer: <>Ikaw ba ang organizer? <Link to="/" className="text-gold underline">Pagsugod og grupo dinhi</Link>.</>,
+  },
+}
+
+function isLang(v: string | null): v is Lang {
+  return v === 'en' || v === 'taglish' || v === 'tl' || v === 'ceb'
+}
+
+function Screenshot({ k }: { k: ShotKey }) {
+  const s = SHOTS[k]
+  return (
+    <div className={`mt-4 ${s.wide ? 'w-full' : 'w-full max-w-[19rem]'} rounded-2xl bg-night-2 p-2.5 ring-1 ring-night-3`}>
+      <img src={`./guide/${k}.webp`} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" className="block w-full h-auto rounded-xl" />
+    </div>
+  )
+}
 
 export default function Guide() {
+  const [params, setParams] = useSearchParams()
+  const fromUrl = params.get('lang')
+  let saved: string | null = null
+  try { saved = localStorage.getItem(STORE) } catch { /* private mode */ }
+  const lang: Lang = isLang(fromUrl) ? fromUrl : isLang(saved) ? saved : 'en'
+  const g = GUIDES[lang]
+
+  useEffect(() => {
+    try { localStorage.setItem(STORE, lang) } catch { /* ignore */ }
+    document.documentElement.lang = lang === 'ceb' ? 'ceb' : lang === 'en' ? 'en' : 'tl'
+    return () => { document.documentElement.lang = 'en' }
+  }, [lang])
+
   let n = 0
   return (
     <Shell>
-      <h1 className="text-4xl sm:text-5xl font-extrabold">How to play</h1>
-      <p className="mt-4 text-lg text-paper/85">
-        A guide for everyone joining a Kris Kringle on this site. You shop for a secret codename, and nobody finds out who’s
-        who until the party.
-      </p>
+      <div role="group" aria-label={g.language} className="flex flex-wrap gap-2 mb-8">
+        {LANGS.map(([code, label]) => (
+          <button
+            key={code} type="button" aria-pressed={code === lang}
+            onClick={() => setParams({ lang: code }, { replace: true })}
+            className={`btn ${code === lang ? 'btn-gold' : 'btn-ghost'} text-lg`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-      {PHASES.map((phase) => (
-        <section key={phase.heading} className="mt-10" aria-labelledby={`ph-${phase.heading}`}>
-          <h2 id={`ph-${phase.heading}`} className="text-2xl font-extrabold">{phase.heading}</h2>
-          <p className="text-paper/70 mt-1">{phase.intro}</p>
-          <ol className="mt-5 space-y-6" start={n + 1}>
-            {phase.steps.map((s) => {
+      <h1 className="text-4xl sm:text-5xl font-extrabold">{g.title}</h1>
+      <p className="mt-4 text-xl text-paper/90">{g.intro}</p>
+
+      {g.sections.map((sec) => (
+        <section key={sec.heading} className="mt-12" aria-label={sec.heading}>
+          <h2 className="text-3xl font-extrabold text-gold">{sec.heading}</h2>
+          <ol className="mt-6 space-y-9" start={n + 1}>
+            {sec.steps.map((st, i) => {
               n += 1
               return (
-                <li key={s.title} className="grid grid-cols-[2.6rem_1fr] gap-3">
-                  <span className="hand text-4xl text-gold leading-none" aria-hidden="true">{n}</span>
+                <li key={i} className="grid grid-cols-[2.8rem_1fr] gap-3">
+                  <span className="hand text-5xl text-gold leading-none" aria-hidden="true">{n}</span>
                   <div>
-                    <h3 className="text-lg font-bold">{s.title}</h3>
-                    <div className="text-paper/85 mt-1">{s.body}</div>
-                    {s.shots && (
-                      <div className={`mt-4 flex flex-col sm:flex-row gap-4 ${s.shots.length > 1 ? 'sm:items-start' : ''}`}>
-                        {s.shots.map((sh) => <Screenshot key={sh.src} s={sh} wide={sh.w > 400} />)}
-                      </div>
+                    <h3 className="text-[1.4rem] font-bold leading-snug">{st.title}</h3>
+                    {st.text && <p className="mt-1.5 text-[1.2rem] text-paper/90 leading-relaxed">{st.text}</p>}
+                    {st.tag && (
+                      <p className="mt-3 inline-block rounded-xl bg-gold-soft text-ink px-4 py-2">
+                        <span className="hand text-3xl">To: {TAG_EXAMPLE}</span>
+                      </p>
                     )}
+                    {st.shot && <Screenshot k={st.shot} />}
                   </div>
                 </li>
               )
             })}
           </ol>
+          {sec.tip && (
+            <p className="mt-8 rounded-2xl bg-night-2 p-4 text-[1.15rem] leading-relaxed">💡 {sec.tip}</p>
+          )}
         </section>
       ))}
 
-      <section className="paper p-5 mt-12" aria-labelledby="faq-h">
-        <h2 id="faq-h" className="text-2xl font-extrabold">Questions</h2>
-        <div className="mt-3 divide-y divide-paper-2">
-          {FAQ.map(([q, a]) => (
-            <details key={q} className="py-3 group">
-              <summary className="cursor-pointer font-semibold list-none flex justify-between gap-3">
-                {q}
-                <span className="text-ink-soft group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
-              </summary>
-              <p className="mt-2 text-ink-soft">{a}</p>
-            </details>
+      <section className="paper p-5 mt-14" aria-label={g.faqTitle}>
+        <h2 className="text-3xl font-extrabold">{g.faqTitle}</h2>
+        <dl className="mt-4 space-y-5">
+          {g.faq.map(([q, a]) => (
+            <div key={q}>
+              <dt className="text-[1.2rem] font-bold">{q}</dt>
+              <dd className="mt-1 text-[1.1rem] text-ink-soft leading-relaxed">{a}</dd>
+            </div>
           ))}
-        </div>
+        </dl>
       </section>
 
-      <p className="mt-10 text-paper/70">
-        Organizing a group? <Link to="/" className="text-gold underline">Start one from the home page</Link>.
-      </p>
+      <p className="mt-10 text-lg text-paper/80">{g.organizer}</p>
     </Shell>
   )
 }

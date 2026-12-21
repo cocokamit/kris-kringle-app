@@ -43,7 +43,7 @@ The site is then live at `https://<your-github-username>.github.io/kris-kringle-
 Any static host works too (Netlify, Vercel, Cloudflare Pages). Run `npm run build` with the two variables set and upload `dist/`.
 
 ## Using it
-The site has a step-by-step **player guide** with screenshots at `#/guide` (for example `https://<your-github-username>.github.io/kris-kringle-app/#/guide`). It's linked from the join page, every player's page and the home page, and the organizer page has a copy button for it. The screenshots in `public/guide/` use made-up sample data.
+The site has a step-by-step **player guide** with screenshots at `#/guide` (for example `https://<your-github-username>.github.io/kris-kringle-app/#/guide`). It's linked from the join page, every player's page and the home page, and the organizer page has a copy button for it. It comes in English, Taglish, Tagalog and Bisaya: add `?lang=taglish`, `?lang=tl` or `?lang=ceb` to open a language directly (for example `#/guide?lang=ceb`). The screenshots in `public/guide/` use made-up sample data.
 
 1. Open the site and click **Start a group**. Save the organizer link it gives you.
 2. Share the invite link. If you're playing, join with it yourself.
