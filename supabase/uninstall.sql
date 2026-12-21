@@ -5,17 +5,17 @@
 -- pgcrypto is left installed: Supabase installs it in every project by default
 -- and other apps may use it.
 
-drop function if exists public.kk_create_event(text, timestamptz, text, text);
-drop function if exists public.kk_event(uuid);
-drop function if exists public.kk_join(uuid, text, jsonb, text);
-drop function if exists public.kk_me(text);
-drop function if exists public.kk_update_wishlist(text, jsonb, text);
-drop function if exists public.kk_send_message(text, text, text);
-drop function if exists public.kk_admin(text);
-drop function if exists public.kk_admin_update_event(text, text, timestamptz, text, text);
-drop function if exists public.kk_admin_remove(text, uuid);
-drop function if exists public.kk_admin_draw(text);
-drop function if exists public.kk_admin_undo_draw(text);
-drop function if exists public.kk_reveal(uuid);
+-- Every public.kk_* function, including ones added by later updates.
+do $$
+declare f regprocedure;
+begin
+  for f in
+    select p.oid::regprocedure
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname like 'kk\_%'
+  loop
+    execute format('drop function %s', f);
+  end loop;
+end $$;
 
 drop schema if exists kk cascade;

@@ -80,11 +80,29 @@ begin
   if jsonb_array_length(r -> 'people') <> 7 then raise exception 'FAIL: people count'; end if;
   if r::text ~ '''s wish|size M|codename' then raise exception 'FAIL: admin view leaks wishlist: %', r; end if;
 
+  -- Names can be changed before the draw, but not to someone else's name.
+  r := public.kk_update_name(toks[1], 'Annabelle');
+  if public.kk_me(toks[1]) #>> '{me,name}' <> 'Annabelle' then raise exception 'FAIL: rename'; end if;
+  begin
+    perform public.kk_update_name(toks[1], 'BEN');
+    raise exception 'FAIL: rename to taken name accepted';
+  exception when sqlstate 'P0001' then null;
+  end;
+  perform public.kk_update_name(toks[1], 'annabelle');  -- changing only the case of your own name is fine
+  r := public.kk_admin(adm);
+
   -- Remove someone, then draw.
-  perform public.kk_admin_remove(adm, ((r -> 'people') -> 6 ->> 'id')::uuid);
+  perform public.kk_admin_remove(adm, (select (x ->> 'id')::uuid from jsonb_array_elements(r -> 'people') x where x ->> 'name' = 'Gia'));
   n := 6;
   r := public.kk_admin_draw(adm);
   if (r ->> 'count')::int <> n then raise exception 'FAIL: draw count %', r; end if;
+
+  -- Names are fixed after the draw.
+  begin
+    perform public.kk_update_name(toks[2], 'Benjamin');
+    raise exception 'FAIL: rename after draw accepted';
+  exception when sqlstate 'P0001' then null;
+  end;
 
   -- Joining is closed after the draw.
   begin

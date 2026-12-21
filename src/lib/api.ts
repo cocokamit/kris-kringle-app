@@ -74,6 +74,8 @@ export const api = {
   join: (eventId: string, name: string, w: Wishlist) =>
     rpc<{ token: string }>('kk_join', { p_event_id: eventId, p_name: name, p_items: w.items, p_notes: w.notes }),
   me: (token: string) => rpc<MeData>('kk_me', { p_token: token }),
+  updateName: (token: string, name: string) =>
+    rpc<{ ok: true; name: string }>('kk_update_name', { p_token: token, p_name: name }),
   updateWishlist: (token: string, w: Wishlist) =>
     rpc<{ ok: true }>('kk_update_wishlist', { p_token: token, p_items: w.items, p_notes: w.notes }),
   sendMessage: (token: string, to: 'recipient' | 'santa', body: string) =>

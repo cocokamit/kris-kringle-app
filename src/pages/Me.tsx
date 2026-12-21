@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { api, type MeData, type Wishlist } from '../lib/api'
 import { appLink, formatParty, useLoad } from '../lib/util'
@@ -37,7 +37,7 @@ export default function Me() {
 
       {match ? <Matched data={data} token={token} reload={reload} /> : (
         <section className="mb-8 rounded-2xl bg-night-2 p-5">
-          <h2 className="text-2xl font-extrabold">Hi {me.name}, you’re in</h2>
+          <NameEditor token={token} name={me.name} onSaved={() => reload(true)} />
           <p className="mt-2 text-paper/85">
             Waiting for the organizer to draw names. Come back to this link after the draw to see your codename and who you’re shopping for.
           </p>
@@ -47,6 +47,58 @@ export default function Me() {
       <EditWishlist token={token} initial={me.wishlist} myName={me.name}
         locked={ev.revealed || new Date(ev.party_at) <= new Date(ev.now)} drawn={!!match} onSaved={() => reload(true)} />
     </Shell>
+  )
+}
+
+/** Shows "Hi Anna, you're in" with a way to fix the name, before the draw only. */
+function NameEditor({ token, name, onSaved }: { token: string; name: string; onSaved: () => void }) {
+  const [editing, setEditing] = useState(false)
+  const [value, setValue] = useState(name)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+
+  async function save(e: FormEvent) {
+    e.preventDefault()
+    if (value.trim() === name) { setEditing(false); return }
+    setBusy(true)
+    setError(null)
+    try {
+      await api.updateName(token, value)
+      setEditing(false)
+      setSaved(true)
+      onSaved()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!editing) {
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="text-2xl font-extrabold">Hi {name}, you’re in</h2>
+        <button type="button" className="btn btn-ghost btn-small" onClick={() => { setValue(name); setSaved(false); setError(null); setEditing(true) }}>
+          Change name
+        </button>
+        {saved && <span className="text-gold-soft font-semibold text-sm w-full" role="status">Name saved</span>}
+      </div>
+    )
+  }
+
+  return (
+    <form onSubmit={save} className="space-y-3">
+      <label className="field-label" htmlFor="me-name">Your name</label>
+      <input id="me-name" className="field" required maxLength={40} autoComplete="given-name" autoFocus
+        value={value} onChange={(e) => setValue(e.target.value)} />
+      <p className="text-sm text-paper/70">You can change it until the names are drawn. Only the organizer sees names.</p>
+      {error && <ErrorNote>{error}</ErrorNote>}
+      <div className="flex gap-2">
+        <button className="btn btn-gold btn-small" disabled={busy || !value.trim()}>{busy ? 'Saving…' : 'Save name'}</button>
+        <button type="button" className="btn btn-ghost btn-small" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
+      </div>
+    </form>
   )
 }
 
