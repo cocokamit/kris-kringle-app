@@ -16,15 +16,14 @@ export function cleanWishlist(w: Wishlist): Wishlist {
 }
 
 export function WishlistEditor({
-  value, onChange, otherNames, myName,
-}: { value: Wishlist; onChange: (w: Wishlist) => void; otherNames: string[]; myName: string }) {
+  value, onChange, myName,
+}: { value: Wishlist; onChange: (w: Wishlist) => void; myName: string }) {
   const [showTips, setShowTips] = useState(false)
   const setItem = (i: number, patch: Partial<Wishlist['items'][number]>) =>
     onChange({ ...value, items: value.items.map((it, j) => (j === i ? { ...it, ...patch } : it)) })
 
   const allText = [...value.items.map((i) => i.text), value.notes].join('\n')
-  const names = [...otherNames, myName].filter(Boolean)
-  const mentioned = namesMentioned(allText, names)
+  const mentioned = namesMentioned(allText, [myName].filter(Boolean))
 
   return (
     <div className="space-y-4">
@@ -38,7 +37,7 @@ export function WishlistEditor({
         {showTips && (
           <ul className="mt-2 list-disc pl-5 space-y-1 text-ink-soft">
             <li>“A book by Murakami” works. “Book for my trip to Osaka in March” gives you away.</li>
-            <li>Skip names of pets, kids, partners, or your workplace inside jokes.</li>
+            <li>Skip names: yours, other people in the group, pets, kids, partners. Skip inside jokes too.</li>
             <li>Sizes are fine. Just don’t add “like the jacket I always wear”.</li>
           </ul>
         )}
@@ -94,7 +93,7 @@ export function WishlistEditor({
 
       {mentioned.length > 0 && (
         <div role="status" className="rounded-lg bg-gold-soft text-ink px-3 py-2 text-[0.95rem]">
-          Your wishlist mentions <strong>{mentioned.join(', ')}</strong>. A name can give away whose list this is.
+          Your wishlist mentions your own name, <strong>{mentioned.join(', ')}</strong>. That gives away whose list this is.
         </div>
       )}
     </div>

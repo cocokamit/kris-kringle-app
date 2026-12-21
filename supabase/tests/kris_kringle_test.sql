@@ -68,6 +68,13 @@ begin
   exception when sqlstate 'P0001' then null;
   end;
 
+  -- Public event info and player pages show only a head count, never names.
+  r := public.kk_event(eid);
+  if (r ->> 'participant_count')::int <> 7 or r ? 'participants' or r::text ~ 'Ben' then
+    raise exception 'FAIL: kk_event exposes names: %', r;
+  end if;
+  if public.kk_me(toks[1])::text ~ 'Ben' then raise exception 'FAIL: kk_me exposes other names'; end if;
+
   -- Organizer view carries no wishlists or codenames.
   r := public.kk_admin(adm);
   if jsonb_array_length(r -> 'people') <> 7 then raise exception 'FAIL: people count'; end if;

@@ -38,7 +38,7 @@ export type EventInfo = {
   status: 'open' | 'drawn'
   revealed: boolean
   now: string
-  participants: string[]
+  participant_count: number
 }
 
 export type Message = { mine: boolean; body: string; at: string }

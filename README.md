@@ -8,7 +8,7 @@ A secret Kris Kringle where everyone gets a codename. You shop for a codename an
 - **Anonymous Q&A.** Givers can ask their recipient questions ("What size?") without either side learning who the other is.
 - **Reveal.** At party time the reveal page unlocks and flips each codename back into a name, along with who gave to whom.
 
-The organizer can play too. The organizer page shows only who joined and their progress, never wishlists, codenames or pairs.
+The organizer can play too. The organizer page shows only who joined and their progress, never wishlists, codenames or pairs. Everyone else sees only how many people have joined, not who.
 
 ## How anonymity is enforced
 
@@ -29,7 +29,7 @@ One honest limit: whoever owns the Supabase project could still decrypt the data
 ### 1. Set up the database
 The app can share a Supabase project with other apps. It only adds a private `kk` schema and 12 `public.kk_*` functions, and never touches other tables.
 
-1. In your Supabase project, open **SQL Editor**, paste the contents of [`supabase/migrations/20261219000001_kris_kringle.sql`](supabase/migrations/20261219000001_kris_kringle.sql), and click **Run**.
+1. In your Supabase project, open **SQL Editor** and run each file in [`supabase/migrations`](supabase/migrations) in order, oldest first: paste its contents and click **Run**.
 2. Optional: run [`supabase/smoke_test.sql`](supabase/smoke_test.sql). It creates a throwaway group, checks it, deletes it, and ends with "Smoke test passed".
 3. Open **Project Settings → API keys**. Copy the **Project URL** and the **anon / publishable** key. Both are meant to be public.
 

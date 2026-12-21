@@ -58,9 +58,9 @@ export default function Join() {
               id="j-name" className="field" required maxLength={40} autoComplete="given-name"
               placeholder="The name your group knows you by" value={name} onChange={(e) => setName(e.target.value)}
             />
-            <p className="text-sm text-ink-soft mt-1">Only shown in the list of who joined. Your giver never sees it next to your wishlist.</p>
+            <p className="text-sm text-ink-soft mt-1">Only the organizer sees names, to know who has joined. Your giver never sees yours.</p>
           </div>
-          <WishlistEditor value={wish} onChange={setWish} otherNames={ev.participants} myName={name} />
+          <WishlistEditor value={wish} onChange={setWish} myName={name} />
           {error && <PaperError>{error}</PaperError>}
           <button className="btn btn-berry w-full" disabled={busy}>{busy ? 'Joining…' : 'Join and save my wishlist'}</button>
         </form>

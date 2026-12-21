@@ -44,7 +44,7 @@ export default function Me() {
         </section>
       )}
 
-      <EditWishlist token={token} initial={me.wishlist} names={ev.participants} myName={me.name}
+      <EditWishlist token={token} initial={me.wishlist} myName={me.name}
         locked={ev.revealed || new Date(ev.party_at) <= new Date(ev.now)} drawn={!!match} onSaved={() => reload(true)} />
     </Shell>
   )
@@ -119,8 +119,8 @@ function Matched({ data, token, reload }: { data: MeData; token: string; reload:
 }
 
 function EditWishlist({
-  token, initial, names, myName, locked, drawn, onSaved,
-}: { token: string; initial: Wishlist; names: string[]; myName: string; locked: boolean; drawn: boolean; onSaved: () => void }) {
+  token, initial, myName, locked, drawn, onSaved,
+}: { token: string; initial: Wishlist; myName: string; locked: boolean; drawn: boolean; onSaved: () => void }) {
   const [open, setOpen] = useState(!drawn)
   const [wish, setWish] = useState<Wishlist>(() => {
     const w = initial.items.length ? initial : { ...emptyWishlist(), notes: initial.notes }
@@ -160,7 +160,7 @@ function EditWishlist({
       {drawn && <p className="text-ink-soft text-sm mt-1">Your Kris Kringle sees your changes right away.</p>}
       {open && (
         <div className="mt-4 space-y-4">
-          <WishlistEditor value={wish} onChange={(w) => { setWish(w); setSaved(false) }} otherNames={names.filter((n) => n !== myName)} myName={myName} />
+          <WishlistEditor value={wish} onChange={(w) => { setWish(w); setSaved(false) }} myName={myName} />
           {error && <PaperError>{error}</PaperError>}
           <div className="flex items-center gap-3">
             <button type="button" className="btn btn-berry" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save wishlist'}</button>
