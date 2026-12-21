@@ -109,9 +109,11 @@ function safeLink(link: string): string | null {
   }
 }
 
-export function WishlistView({ wishlist }: { wishlist: Wishlist }) {
+export function WishlistView({
+  wishlist, emptyText = 'No wishlist yet. Check back later, or ask them in the messages below.',
+}: { wishlist: Wishlist; emptyText?: string }) {
   if (wishlist.items.length === 0 && !wishlist.notes) {
-    return <p className="text-ink-soft">No wishlist yet. Check back later, or ask them in the messages below.</p>
+    return <p className="text-ink-soft">{emptyText}</p>
   }
   return (
     <div>

@@ -4,7 +4,7 @@ import { api, type MeData, type Wishlist } from '../lib/api'
 import { appLink, formatParty, useLoad } from '../lib/util'
 import { remember } from '../lib/saved'
 import { Countdown, ErrorNote, Loading, PaperError, SaveLinkNote, Shell, Tag } from '../components/ui'
-import { cleanWishlist, emptyWishlist, WishlistEditor, WishlistView } from '../components/Wishlist'
+import { cleanWishlist, WishlistEditor, WishlistView } from '../components/Wishlist'
 import { Chat } from '../components/Chat'
 import { EventHeader } from './parts'
 
@@ -118,19 +118,22 @@ function Matched({ data, token, reload }: { data: MeData; token: string; reload:
   )
 }
 
+/** Editable copy of a saved wishlist, with at least three rows to type into. */
+function toDraft(w: Wishlist): Wishlist {
+  const items = w.items.map((i) => ({ ...i }))
+  while (items.length < 3) items.push({ text: '', link: '' })
+  return { items, notes: w.notes }
+}
+
 function EditWishlist({
   token, initial, myName, locked, drawn, onSaved,
 }: { token: string; initial: Wishlist; myName: string; locked: boolean; drawn: boolean; onSaved: () => void }) {
-  const [open, setOpen] = useState(!drawn)
-  const [wish, setWish] = useState<Wishlist>(() => {
-    const w = initial.items.length ? initial : { ...emptyWishlist(), notes: initial.notes }
-    return { items: w.items.map((i) => ({ ...i })), notes: w.notes }
-  })
+  const isEmpty = initial.items.length === 0 && !initial.notes
+  const [open, setOpen] = useState(isEmpty && !locked)
+  const [wish, setWish] = useState<Wishlist>(() => toDraft(initial))
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  if (locked) return null
 
   async function save() {
     setBusy(true)
@@ -139,6 +142,7 @@ function EditWishlist({
     try {
       await api.updateWishlist(token, cleanWishlist(wish))
       setSaved(true)
+      setOpen(false)
       onSaved()
     } catch (e) {
       setError((e as Error).message)
@@ -147,25 +151,44 @@ function EditWishlist({
     }
   }
 
+  function startEditing() {
+    setWish(toDraft(initial))
+    setSaved(false)
+    setError(null)
+    setOpen(true)
+  }
+
   return (
     <section className="paper p-5" aria-labelledby="my-wish-h">
       <div className="flex items-center justify-between gap-3">
         <h2 id="my-wish-h" className="text-2xl font-extrabold">My wishlist</h2>
-        {drawn && (
-          <button type="button" className="btn btn-ghost btn-small text-ink" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-            {open ? 'Close' : 'Edit'}
-          </button>
+        {!locked && !open && (
+          <button type="button" className="btn btn-ghost btn-small text-ink" onClick={startEditing}>Edit</button>
         )}
       </div>
-      {drawn && <p className="text-ink-soft text-sm mt-1">Your Kris Kringle sees your changes right away.</p>}
-      {open && (
+      <p className="text-ink-soft text-sm mt-1">
+        {locked
+          ? 'The party has started, so wishlists can’t be changed anymore.'
+          : drawn
+            ? 'This is what your Kris Kringle sees, without your name. Changes show up for them right away.'
+            : 'After the draw, your Kris Kringle sees this, without your name. You can change it until the party.'}
+      </p>
+
+      {open ? (
         <div className="mt-4 space-y-4">
-          <WishlistEditor value={wish} onChange={(w) => { setWish(w); setSaved(false) }} myName={myName} />
+          <WishlistEditor value={wish} onChange={setWish} myName={myName} />
           {error && <PaperError>{error}</PaperError>}
           <div className="flex items-center gap-3">
             <button type="button" className="btn btn-berry" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save wishlist'}</button>
-            {saved && <span className="text-pine font-semibold" role="status">Wishlist saved</span>}
+            {!isEmpty && (
+              <button type="button" className="btn btn-ghost text-ink" onClick={() => setOpen(false)} disabled={busy}>Cancel</button>
+            )}
           </div>
+        </div>
+      ) : (
+        <div className="mt-4">
+          <WishlistView wishlist={initial} emptyText="You haven’t added any wishes yet. Tap Edit to add some." />
+          {saved && <p className="text-pine font-semibold mt-3" role="status">Wishlist saved</p>}
         </div>
       )}
     </section>
