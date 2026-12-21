@@ -46,6 +46,9 @@ export default function Me() {
 
       <EditWishlist token={token} initial={me.wishlist} myName={me.name}
         locked={ev.revealed || new Date(ev.party_at) <= new Date(ev.now)} drawn={!!match} onSaved={() => reload(true)} />
+      <p className="mt-8 text-paper/80">
+        Not sure what to do next? <Link to="/guide" className="text-gold underline font-semibold">Read how to play</Link>.
+      </p>
     </Shell>
   )
 }

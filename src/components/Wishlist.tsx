@@ -128,7 +128,7 @@ export function WishlistView({
                 {href && (
                   <>
                     {' '}
-                    <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="text-night-3 underline text-sm break-all">
+                    <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="text-night-3 underline text-sm whitespace-nowrap">
                       {new URL(href).hostname.replace(/^www\./, '')}
                     </a>
                   </>

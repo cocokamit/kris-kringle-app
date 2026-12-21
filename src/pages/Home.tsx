@@ -99,6 +99,9 @@ export default function Home() {
             </li>
           ))}
         </ol>
+        <p className="mt-6 text-paper/80">
+          Joining a group? <Link to="/guide" className="text-gold underline font-semibold">Read the step-by-step player guide</Link>.
+        </p>
       </section>
 
       <section id="start" className="paper p-6 scroll-mt-6" aria-labelledby="start-h">

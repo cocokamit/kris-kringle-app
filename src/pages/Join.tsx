@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { formatParty, useLoad } from '../lib/util'
 import { remember } from '../lib/saved'
@@ -38,6 +38,9 @@ export default function Join() {
   return (
     <Shell>
       <EventHeader ev={ev} />
+      <p className="-mt-4 mb-6 text-paper/80">
+        First time? <Link to="/guide" className="text-gold underline font-semibold">Read how to play</Link> (2 minutes).
+      </p>
 
       {ev.status !== 'open' ? (
         <div className="paper p-6">
