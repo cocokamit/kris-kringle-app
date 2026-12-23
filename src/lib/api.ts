@@ -20,7 +20,10 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await db().rpc(fn, args)
   if (error) {
     // Messages raised by our own functions are written for people; anything else is not.
-    const friendly = error.code === 'P0001' ? error.message : null
+    const friendly = error.code === 'P0001' ? error.message
+      // The site was updated before the matching database step was installed.
+      : error.code === 'PGRST202' ? 'This part isn’t switched on yet. Ask the organizer for help.'
+      : null
     throw new Error(friendly ?? 'Something went wrong talking to the server. Check your connection and try again.')
   }
   return data as T
