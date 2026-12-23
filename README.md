@@ -50,6 +50,8 @@ The site has a step-by-step **player guide** with screenshots at `#/guide` (for 
 3. When everyone is in, click **Draw names** on the organizer page, then tell the group to open their private links.
 4. At the party, open the reveal link on a TV.
 
+**Lost links.** Someone who lost their private link opens the invite link and taps **I lost my private link**, types their name and gets a 4-digit code. Their request shows up at the top of the organizer page. Check the code with them, then tap **Give new link**: their phone opens their page by itself, with the same match, wishlist and messages. The organizer never sees the new link, and the old one stops working and says it was replaced, so nobody's link can be swapped quietly.
+
 ## Removing it
 When you no longer need the app, run [`supabase/uninstall.sql`](supabase/uninstall.sql) in the SQL Editor. It permanently deletes every Kris Kringle group, wishlist and message, along with the `kk` schema and the `kk_*` functions. Nothing else in the project is touched. If you set the app up from a Supabase notebook, the notebook **Kris Kringle: UNINSTALL** does the same thing, and shows what will be deleted first.
 
@@ -68,7 +70,8 @@ npm run dev
 psql -c "create role anon nologin; create role authenticated nologin;"   # once per server
 createdb kk_test
 psql -d kk_test -c "create schema extensions; grant usage on schema extensions to anon, authenticated;"
-psql -d kk_test -f supabase/migrations/20261219000001_kris_kringle.sql
+for f in supabase/migrations/*.sql; do psql -d kk_test -f "$f"; done
 psql -d kk_test -f supabase/tests/kris_kringle_test.sql   # ends with "ALL TESTS PASSED"
+psql -d kk_test -f supabase/tests/lost_link_test.sql      # ends with "LOST LINK TESTS PASSED"
 ```
 Never run the test file against your real project: it creates sample groups.

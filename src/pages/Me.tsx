@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { api, type MeData, type Wishlist } from '../lib/api'
 import { appLink, formatParty, useLoad } from '../lib/util'
-import { remember } from '../lib/saved'
+import { forget, remember } from '../lib/saved'
 import { Countdown, ErrorNote, Loading, PaperError, SaveLinkNote, Shell, Tag } from '../components/ui'
 import { cleanWishlist, WishlistEditor, WishlistView } from '../components/Wishlist'
 import { Chat } from '../components/Chat'
@@ -24,6 +24,10 @@ export default function Me() {
     const t = setInterval(() => { if (document.visibilityState === 'visible') void reload(true) }, 20000)
     return () => clearInterval(t)
   }, [data?.match, reload])
+
+  useEffect(() => {
+    if (error && /was replaced/.test(error)) forget(token)
+  }, [error, token])
 
   if (loading) return <Shell><Loading what="Opening your Kris Kringle" /></Shell>
   if (error || !data) return <Shell><ErrorNote>{error}</ErrorNote></Shell>

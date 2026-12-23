@@ -48,6 +48,7 @@ export default function Join() {
           <p className="text-ink-soft mt-2">
             This group is closed to new people. If you already joined, open your private link. If you need to join, ask the organizer.
           </p>
+          <Link to={`/lost/${ev.id}`} className="btn btn-berry w-full mt-5 text-lg">I lost my private link</Link>
         </div>
       ) : (
         <form onSubmit={join} className="paper p-6 space-y-5">
@@ -67,6 +68,11 @@ export default function Join() {
           {error && <PaperError>{error}</PaperError>}
           <button className="btn btn-berry w-full" disabled={busy}>{busy ? 'Joining…' : 'Join and save my wishlist'}</button>
         </form>
+      )}
+      {ev.status === 'open' && (
+        <p className="mt-6 text-paper/85 text-lg">
+          Already joined but lost your link? <Link to={`/lost/${ev.id}`} className="text-gold underline font-semibold">I lost my private link</Link>
+        </p>
       )}
     </Shell>
   )

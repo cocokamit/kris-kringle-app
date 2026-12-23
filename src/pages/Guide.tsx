@@ -76,7 +76,7 @@ const GUIDES: Record<Lang, Guide> = {
     ],
     faqTitle: 'Questions',
     faq: [
-      ['Lost your link?', <>Look on the home page under <strong>On this device</strong>. Before the draw, the organizer can remove you so you can join again. After the draw, it can’t be recovered.</>],
+      ['Lost your link?', <>Open the invite link and tap <B>I lost my private link</B> Tell the organizer the code you see. Your new page opens by itself.</>],
       ['Who sees my wishlist?', 'Only the person buying for you. They don’t see your name.'],
       ['Who sees my name?', 'Only the organizer. Everyone sees all names at the party.'],
     ],
@@ -117,7 +117,7 @@ const GUIDES: Record<Lang, Guide> = {
     ],
     faqTitle: 'Mga tanong',
     faq: [
-      ['Nawala ang link mo?', <>Tingnan sa home page, sa <strong>On this device</strong>. Bago ang draw, puwede kang i-remove ng organizer para makapag-join ulit. Pagkatapos ng draw, hindi na ito mababawi.</>],
+      ['Nawala ang link mo?', <>I-open ang invite link at i-tap ang <B>I lost my private link</B> Sabihin sa organizer ang code na lalabas. Kusang magbubukas ang bago mong page.</>],
       ['Sino ang nakakakita ng wishlist ko?', 'Yung bibili lang ng gift mo. Hindi niya makikita ang name mo.'],
       ['Sino ang nakakakita ng name ko?', 'Ang organizer lang. Sa party, makikita na ng lahat.'],
     ],
@@ -158,7 +158,7 @@ const GUIDES: Record<Lang, Guide> = {
     ],
     faqTitle: 'Mga tanong',
     faq: [
-      ['Nawala ang iyong link?', <>Tingnan sa unang pahina, sa ilalim ng <strong>On this device</strong>. Bago ang bunutan, maaari kang alisin ng tagapag-ayos upang makasali muli. Pagkatapos ng bunutan, hindi na ito maibabalik.</>],
+      ['Nawala ang iyong link?', <>Buksan ang link ng paanyaya at pindutin ang <B>I lost my private link</B> Sabihin sa tagapag-ayos ang code na makikita mo. Kusang magbubukas ang iyong bagong pahina.</>],
       ['Sino ang nakakakita ng aking mga hiling?', 'Ang bibili lamang ng iyong regalo. Hindi niya makikita ang iyong pangalan.'],
       ['Sino ang nakakakita ng aking pangalan?', 'Ang tagapag-ayos lamang. Sa salu-salo, makikita na ito ng lahat.'],
     ],
@@ -199,7 +199,7 @@ const GUIDES: Record<Lang, Guide> = {
     ],
     faqTitle: 'Mga pangutana',
     faq: [
-      ['Nawala ang imong link?', <>Tan-awa sa home page, sa <strong>On this device</strong>. Sa dili pa ang bunutan, pwede ka tangtangon sa organizer aron makaapil pag-usab. Human sa bunutan, dili na kini mabawi.</>],
+      ['Nawala ang imong link?', <>Ablihi ang invite link ug pinduta ang <B>I lost my private link</B> Isulti sa organizer ang code nga makita nimo. Moabli ra ang imong bag-ong page.</>],
       ['Kinsa ang makakita sa akong wishlist?', 'Ang mopalit ra sa imong regalo. Dili niya makita ang imong ngalan.'],
       ['Kinsa ang makakita sa akong ngalan?', 'Ang organizer ra. Sa party, makita na sa tanan.'],
     ],

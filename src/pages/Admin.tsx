@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { api, type AdminData } from '../lib/api'
+import { api, type AdminData, type LinkRequest } from '../lib/api'
 import { appLink, fromLocalInput, toLocalInput, useLoad } from '../lib/util'
 import { remember } from '../lib/saved'
 import { CopyField, ErrorNote, Loading, PaperError, SaveLinkNote, ShareButton, Shell } from '../components/ui'
@@ -57,6 +57,10 @@ export default function Admin() {
 
       {actionError && <div className="mb-6"><ErrorNote>{actionError}</ErrorNote></div>}
 
+      {(data.link_requests ?? []).length > 0 && (
+        <LinkRequests token={token} data={data} busy={busy} act={act} />
+      )}
+
       {data.status === 'open' ? (
         <section className="paper p-5 mb-6" aria-labelledby="invite-h">
           <h2 id="invite-h" className="text-2xl font-extrabold">Invite people</h2>
@@ -100,7 +104,10 @@ export default function Admin() {
           <ul className="mt-4 divide-y divide-paper-2">
             {data.people.map((p) => (
               <li key={p.id} className="py-2.5 flex items-center gap-3">
-                <span className="flex-1 font-semibold">{p.name}</span>
+                <span className="flex-1 font-semibold">
+                  {p.name}
+                  {!!p.links_replaced && <span className="ml-2 text-xs font-normal text-ink-soft">(got a new link)</span>}
+                </span>
                 {data.status === 'open' ? (
                   <span className={`text-sm ${p.has_wishlist ? 'text-pine' : 'text-ink-soft'}`}>
                     {p.has_wishlist ? '✓ Wishlist' : 'No wishlist yet'}
@@ -142,6 +149,61 @@ export default function Admin() {
 
       <EditEvent token={token} data={data} onSaved={() => reload(true)} />
     </Shell>
+  )
+}
+
+/** People who lost their private link and asked for a new one. */
+function LinkRequests({ token, data, busy, act }: {
+  token: string; data: AdminData; busy: boolean; act: (fn: () => Promise<unknown>) => Promise<void>
+}) {
+  const requests = data.link_requests ?? []
+  return (
+    <section className="paper p-5 mb-6 border-2 border-gold" aria-labelledby="req-h">
+      <h2 id="req-h" className="text-2xl font-extrabold">Asking for a new link</h2>
+      <p className="text-ink-soft mt-1">
+        Someone lost their private link. Ask them for the code on their screen (by chat or call). Only say yes if it matches.
+        You won’t see their new link: it opens on their phone.
+      </p>
+      <ul className="mt-4 space-y-4">
+        {requests.map((r) => <RequestRow key={r.id} r={r} token={token} data={data} busy={busy} act={act} />)}
+      </ul>
+    </section>
+  )
+}
+
+function RequestRow({ r, token, data, busy, act }: {
+  r: LinkRequest; token: string; data: AdminData; busy: boolean; act: (fn: () => Promise<unknown>) => Promise<void>
+}) {
+  const [who, setWho] = useState(r.participant_id ?? '')
+  const person = data.people.find((p) => p.id === who)
+  const asked = new Date(r.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+
+  function approve() {
+    if (!person) return
+    if (confirm(`Give ${person.name} a new link?\n\nOnly do this if ${person.name} told you the code ${r.code}. Their old link will stop working.`)) {
+      void act(() => api.approveLink(token, r.id, person.id))
+    }
+  }
+
+  return (
+    <li className="rounded-xl bg-paper-2/60 p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-lg"><strong>{r.typed_name}</strong> <span className="text-ink-soft text-sm">asked at {asked}</span></p>
+        <p className="text-ink-soft">Code <span className="text-3xl font-extrabold tracking-widest text-berry tabular-nums">{r.code}</span></p>
+      </div>
+      <label className="field-label mt-3" htmlFor={`who-${r.id}`}>New link for</label>
+      <select id={`who-${r.id}`} className="field" value={who} onChange={(e) => setWho(e.target.value)}>
+        <option value="">{r.participant_id ? 'Choose a person…' : 'No exact name match. Choose a person…'}</option>
+        {data.people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+      </select>
+      <div className="mt-3 flex gap-2">
+        <button type="button" className="btn btn-berry flex-1" disabled={busy || !person} onClick={approve}>Give new link</button>
+        <button type="button" className="btn btn-ghost text-ink" disabled={busy}
+          onClick={() => { if (confirm(`Say no to "${r.typed_name}"?`)) void act(() => api.rejectLink(token, r.id)) }}>
+          Say no
+        </button>
+      </div>
+    </li>
   )
 }
 

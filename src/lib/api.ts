@@ -57,8 +57,12 @@ export type MeData = {
   }
 }
 
-export type AdminPerson = { id: string; name: string; has_wishlist: boolean; viewed: boolean; joined_at: string }
-export type AdminData = EventInfo & { people: AdminPerson[]; can_undo_draw: boolean }
+export type AdminPerson = {
+  id: string; name: string; has_wishlist: boolean; viewed: boolean; joined_at: string
+  links_replaced?: number
+}
+export type LinkRequest = { id: string; typed_name: string; code: string; participant_id: string | null; created_at: string }
+export type AdminData = EventInfo & { people: AdminPerson[]; can_undo_draw: boolean; link_requests?: LinkRequest[] }
 
 export type RevealData = EventInfo & {
   locked: boolean
@@ -89,5 +93,13 @@ export const api = {
     rpc<{ ok: true }>('kk_admin_remove', { p_admin_token: token, p_participant_id: participantId }),
   draw: (token: string) => rpc<{ ok: true; count: number }>('kk_admin_draw', { p_admin_token: token }),
   undoDraw: (token: string) => rpc<{ ok: true }>('kk_admin_undo_draw', { p_admin_token: token }),
+  requestLink: (eventId: string, name: string) =>
+    rpc<{ request_token: string; code: string }>('kk_request_link', { p_event_id: eventId, p_name: name }),
+  linkRequestStatus: (requestToken: string) =>
+    rpc<{ status: 'pending' | 'approved' | 'closed'; code?: string }>('kk_link_request_status', { p_request_token: requestToken }),
+  approveLink: (token: string, requestId: string, participantId: string) =>
+    rpc<{ ok: true }>('kk_admin_approve_link', { p_admin_token: token, p_request_id: requestId, p_participant_id: participantId }),
+  rejectLink: (token: string, requestId: string) =>
+    rpc<{ ok: true }>('kk_admin_reject_link', { p_admin_token: token, p_request_id: requestId }),
   reveal: (eventId: string) => rpc<RevealData>('kk_reveal', { p_event_id: eventId }),
 }

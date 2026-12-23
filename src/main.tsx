@@ -10,6 +10,7 @@ import Me from './pages/Me'
 import Admin from './pages/Admin'
 import Reveal from './pages/Reveal'
 import Guide from './pages/Guide'
+import Lost from './pages/Lost'
 
 function NotFound() {
   return (
@@ -40,6 +41,7 @@ const router = createHashRouter([
   { path: '/admin/:token', element: <Admin /> },
   { path: '/reveal/:eventId', element: <Reveal /> },
   { path: '/guide', element: <Guide /> },
+  { path: '/lost/:eventId', element: <Lost /> },
   { path: '*', element: <NotFound /> },
 ])
 
